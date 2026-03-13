@@ -1,22 +1,69 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link } from "wouter";
 import { useGetAdminStats, useGetLeads, GetLeadsStatus } from "@workspace/api-client-react";
 import { Layout } from "@/components/Layout";
-import { Card, Badge, ScoreBadge, Input, cn } from "@/components/ui";
-import { Search, Filter, ArrowRight, Building2, TrendingUp, AlertTriangle, BarChart3 } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie, LineChart, Line } from 'recharts';
+import { Card, Badge, ScoreBadge, Input, Button, cn } from "@/components/ui";
+import { Search, Filter, ArrowRight, Building2, TrendingUp, AlertTriangle, BarChart3, Upload, X, CheckCircle2, FileText, Download } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, LineChart, Line } from 'recharts';
+
+type ImportResult = { imported: number; skipped: number; total: number; skippedDetails: { row: number; reason: string }[] };
 
 export default function Dashboard() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<GetLeadsStatus>("all");
+  const [showUpload, setShowUpload] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [importResult, setImportResult] = useState<ImportResult | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const { data: stats, isLoading: statsLoading } = useGetAdminStats();
-  const { data: leads, isLoading: leadsLoading } = useGetLeads({ 
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useGetAdminStats();
+  const { data: leads, isLoading: leadsLoading, refetch: refetchLeads } = useGetLeads({ 
     search: search.length > 2 ? search : undefined, 
     status: statusFilter,
     sortBy: "score",
     sortOrder: "desc"
   });
+
+  async function handleFileUpload(file: File) {
+    if (!file.name.endsWith(".csv")) {
+      setImportError("Only CSV files are supported.");
+      return;
+    }
+    setUploading(true);
+    setImportResult(null);
+    setImportError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/leads/import", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) { setImportError(data.error || "Upload failed."); return; }
+      setImportResult(data);
+      refetchLeads();
+      refetchStats();
+    } catch {
+      setImportError("Network error. Please try again.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function downloadTemplate() {
+    const csv = "name,email,company,industry,source,phone\nJohn Smith,john@example.com,Acme Corp,Technology,Website,+1-555-0100\nJane Doe,jane@corp.io,CorpInc,Finance,LinkedIn,";
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "leads_template.csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function closeUpload() {
+    setShowUpload(false);
+    setImportResult(null);
+    setImportError(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
 
   const StatCard = ({ title, value, subtitle, icon: Icon, colorClass }: any) => (
     <Card className="flex items-center p-6 border-primary/10">
@@ -124,6 +171,103 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* Upload Modal */}
+      {showUpload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="bg-card border border-primary/20 rounded-2xl p-8 w-full max-w-lg shadow-2xl">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-xl font-display font-bold text-white flex items-center gap-2">
+                <Upload className="h-5 w-5 text-primary" /> Import Leads from CSV
+              </h2>
+              <button onClick={closeUpload} className="text-muted-foreground hover:text-white transition-colors"><X className="h-5 w-5" /></button>
+            </div>
+
+            {!importResult ? (
+              <>
+                <div
+                  onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={e => { e.preventDefault(); setDragOver(false); const f = e.dataTransfer.files[0]; if (f) handleFileUpload(f); }}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={cn(
+                    "border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all mb-4",
+                    dragOver ? "border-primary bg-primary/10" : "border-primary/30 hover:border-primary/60 hover:bg-primary/5"
+                  )}
+                >
+                  <input ref={fileInputRef} type="file" accept=".csv" className="hidden"
+                    onChange={e => { const f = e.target.files?.[0]; if (f) handleFileUpload(f); }} />
+                  {uploading ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="h-10 w-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                      <p className="text-primary font-medium">Parsing and importing leads…</p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="h-14 w-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center">
+                        <FileText className="h-7 w-7 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-white font-semibold">Drop your CSV file here</p>
+                        <p className="text-sm text-muted-foreground mt-1">or click to browse files</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {importError && (
+                  <div className="mb-4 flex items-start gap-2 bg-destructive/10 border border-destructive/30 text-destructive rounded-lg p-3 text-sm">
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" /> {importError}
+                  </div>
+                )}
+
+                <div className="bg-secondary/50 border border-border rounded-lg p-4 text-xs text-muted-foreground space-y-1 mb-4">
+                  <p className="font-semibold text-white text-sm mb-2">Expected CSV columns:</p>
+                  <p><span className="text-primary">Required:</span> name, email</p>
+                  <p><span className="text-primary">Optional:</span> company, industry, source, phone</p>
+                  <p className="mt-2 text-xs">Column names are flexible — e.g. "full_name", "email_address", "organization" are all recognised.</p>
+                </div>
+
+                <button onClick={downloadTemplate}
+                  className="flex items-center gap-2 text-sm text-primary hover:underline">
+                  <Download className="h-4 w-4" /> Download CSV template
+                </button>
+              </>
+            ) : (
+              <div>
+                <div className={cn("rounded-xl p-5 mb-6 border", importResult.imported > 0 ? "bg-success/10 border-success/30" : "bg-destructive/10 border-destructive/30")}>
+                  <div className="flex items-center gap-3 mb-3">
+                    <CheckCircle2 className={cn("h-6 w-6", importResult.imported > 0 ? "text-success" : "text-destructive")} />
+                    <h3 className="font-bold text-white text-lg">Import Complete</h3>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div><p className="text-2xl font-bold text-white">{importResult.total}</p><p className="text-xs text-muted-foreground">Total rows</p></div>
+                    <div><p className="text-2xl font-bold text-success">{importResult.imported}</p><p className="text-xs text-muted-foreground">Imported</p></div>
+                    <div><p className="text-2xl font-bold text-destructive">{importResult.skipped}</p><p className="text-xs text-muted-foreground">Skipped</p></div>
+                  </div>
+                </div>
+                {importResult.skippedDetails.length > 0 && (
+                  <div className="mb-6">
+                    <p className="text-sm font-semibold text-white mb-2">Skipped rows:</p>
+                    <div className="max-h-36 overflow-y-auto space-y-1">
+                      {importResult.skippedDetails.map((s, i) => (
+                        <div key={i} className="flex gap-2 text-xs bg-secondary/50 rounded p-2">
+                          <span className="text-muted-foreground shrink-0">Row {s.row}:</span>
+                          <span className="text-destructive">{s.reason}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="flex gap-3">
+                  <Button onClick={closeUpload} className="flex-1">Done</Button>
+                  <Button variant="outline" onClick={() => { setImportResult(null); setImportError(null); if (fileInputRef.current) fileInputRef.current.value = ""; }} className="flex-1">Import Another</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Leads List */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <h2 className="text-2xl font-display font-bold text-white">Actionable Leads</h2>
@@ -152,6 +296,9 @@ export default function Dashboard() {
             </select>
             <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
+          <Button onClick={() => setShowUpload(true)} className="h-10 gap-2 shrink-0">
+            <Upload className="h-4 w-4" /> Import CSV
+          </Button>
         </div>
       </div>
 

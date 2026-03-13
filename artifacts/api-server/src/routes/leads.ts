@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, leadsTable, interactionsTable } from "@workspace/db";
 import { eq, like, or, desc, asc, and } from "drizzle-orm";
 import { analyzeSentiment, calculateLeadScore, detectSpam } from "../lib/aiScoring.js";
+import multer from "multer";
 
 const router: IRouter = Router();
 
@@ -163,6 +164,123 @@ router.post("/:id/interactions", async (req, res) => {
     .returning();
 
   res.status(201).json({ interaction, lead: updatedLead });
+});
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+
+function parseCSV(text: string): Record<string, string>[] {
+  const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim().split("\n");
+  if (lines.length < 2) return [];
+
+  const headers = lines[0].split(",").map(h => h.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, ""));
+
+  return lines.slice(1)
+    .filter(line => line.trim().length > 0)
+    .map(line => {
+      const values: string[] = [];
+      let current = "";
+      let inQuotes = false;
+      for (const ch of line) {
+        if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === "," && !inQuotes) { values.push(current.trim()); current = ""; }
+        else { current += ch; }
+      }
+      values.push(current.trim());
+      const row: Record<string, string> = {};
+      headers.forEach((h, i) => { row[h] = (values[i] || "").replace(/^"|"$/g, "").trim(); });
+      return row;
+    });
+}
+
+router.post("/import", upload.single("file"), async (req, res) => {
+  if (!req.file) {
+    res.status(400).json({ error: "No file uploaded. Please upload a CSV file." });
+    return;
+  }
+
+  if (!req.file.originalname.endsWith(".csv") && req.file.mimetype !== "text/csv") {
+    res.status(400).json({ error: "Only CSV files are supported." });
+    return;
+  }
+
+  const csvText = req.file.buffer.toString("utf-8");
+  const rows = parseCSV(csvText);
+
+  if (rows.length === 0) {
+    res.status(400).json({ error: "CSV file is empty or has no data rows." });
+    return;
+  }
+
+  const FIELD_ALIASES: Record<string, string[]> = {
+    name:     ["name", "full_name", "fullname", "lead_name", "contact_name", "contact"],
+    email:    ["email", "email_address", "e_mail", "mail"],
+    company:  ["company", "company_name", "organization", "org", "business"],
+    industry: ["industry", "sector", "vertical", "industry_type"],
+    source:   ["source", "lead_source", "origin", "channel", "how_found"],
+    phone:    ["phone", "phone_number", "telephone", "mobile", "cell"],
+  };
+
+  function findField(row: Record<string, string>, field: string): string {
+    for (const alias of FIELD_ALIASES[field] || [field]) {
+      if (row[alias] !== undefined && row[alias] !== "") return row[alias];
+    }
+    return "";
+  }
+
+  const imported: any[] = [];
+  const skipped: { row: number; reason: string }[] = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const name = findField(row, "name");
+    const email = findField(row, "email");
+    const company = findField(row, "company");
+    const industry = findField(row, "industry") || "Other";
+    const source = findField(row, "source") || "Import";
+    const phone = findField(row, "phone") || null;
+
+    if (!name || !email) {
+      skipped.push({ row: i + 2, reason: `Missing required fields: ${!name ? "name" : ""}${!name && !email ? ", " : ""}${!email ? "email" : ""}` });
+      continue;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      skipped.push({ row: i + 2, reason: `Invalid email: "${email}"` });
+      continue;
+    }
+
+    try {
+      const [lead] = await db.insert(leadsTable).values({
+        name,
+        email,
+        company: company || "Unknown",
+        industry,
+        source,
+        phone,
+        leadScore: 10,
+        sentimentScore: 0,
+        sentimentLabel: "neutral",
+        status: "low",
+        isSpam: detectSpam("", email),
+        adminVerified: false,
+        interactionCount: 0,
+        nextAction: "Initial outreach - schedule a discovery call",
+      }).returning();
+      imported.push(lead);
+    } catch (err: any) {
+      const msg = err?.message || "Database error";
+      skipped.push({ row: i + 2, reason: msg.includes("unique") ? `Duplicate email: "${email}"` : msg });
+    }
+  }
+
+  res.json({
+    imported: imported.length,
+    skipped: skipped.length,
+    total: rows.length,
+    skippedDetails: skipped,
+    leads: imported,
+  });
 });
 
 export default router;
