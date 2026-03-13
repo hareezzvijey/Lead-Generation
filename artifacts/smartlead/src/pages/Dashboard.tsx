@@ -26,8 +26,9 @@ export default function Dashboard() {
   });
 
   async function handleFileUpload(file: File) {
-    if (!file.name.endsWith(".csv") && !file.name.endsWith(".xlsx")) {
-      setImportError("Only CSV files are supported. Please export your Excel file as CSV first.");
+    const fname = file.name.toLowerCase();
+    if (!fname.endsWith(".csv") && !fname.endsWith(".xlsx") && !fname.endsWith(".xls")) {
+      setImportError("Only CSV or Excel (.xlsx / .xls) files are supported.");
       return;
     }
     setUploading(true);
@@ -210,7 +211,7 @@ export default function Dashboard() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".csv"
+                accept=".csv,.xlsx,.xls"
                 className="hidden"
                 onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileUpload(f); }}
               />
@@ -227,15 +228,20 @@ export default function Dashboard() {
                     <Upload className="h-8 w-8 text-primary" />
                   </div>
                   <div>
-                    <p className="text-white font-semibold text-lg">Drag & drop your CSV file here</p>
+                    <p className="text-white font-semibold text-lg">Drag & drop your CSV or Excel file here</p>
                     <p className="text-muted-foreground text-sm mt-1">or click to browse your files</p>
                   </div>
-                  <div className="flex flex-wrap justify-center gap-2 mt-2">
+                  <div className="flex items-center gap-3 mt-2">
+                    <span className="px-3 py-1 rounded-full bg-primary/20 text-primary text-xs font-semibold border border-primary/30">.CSV</span>
+                    <span className="text-muted-foreground text-xs">or</span>
+                    <span className="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-xs font-semibold border border-blue-500/30">.XLSX / .XLS</span>
+                  </div>
+                  <div className="flex flex-wrap justify-center gap-2 mt-1">
                     {["name", "email", "company", "industry", "source", "phone"].map(col => (
                       <span key={col} className="px-2 py-1 rounded bg-secondary text-xs text-muted-foreground font-mono border border-border">{col}</span>
                     ))}
                   </div>
-                  <p className="text-xs text-muted-foreground">Supported: CSV · Max 10 MB · Flexible column names accepted</p>
+                  <p className="text-xs text-muted-foreground">Max 10 MB · Flexible column names accepted · First sheet used for Excel</p>
                 </div>
               )}
             </div>

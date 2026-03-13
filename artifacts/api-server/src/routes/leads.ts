@@ -3,6 +3,7 @@ import { db, leadsTable, interactionsTable } from "@workspace/db";
 import { eq, like, or, desc, asc, and } from "drizzle-orm";
 import { analyzeSentiment, calculateLeadScore, detectSpam } from "../lib/aiScoring.js";
 import multer from "multer";
+import * as XLSX from "xlsx";
 
 const router: IRouter = Router();
 
@@ -166,7 +167,7 @@ router.post("/:id/interactions", async (req, res) => {
   res.status(201).json({ interaction, lead: updatedLead });
 });
 
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
 function parseCSV(text: string): Record<string, string>[] {
   const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim().split("\n");
@@ -192,19 +193,46 @@ function parseCSV(text: string): Record<string, string>[] {
     });
 }
 
+function parseExcel(buffer: Buffer): Record<string, string>[] {
+  const workbook = XLSX.read(buffer, { type: "buffer" });
+  const sheetName = workbook.SheetNames[0];
+  if (!sheetName) return [];
+  const sheet = workbook.Sheets[sheetName];
+  const jsonRows: any[] = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+  return jsonRows.map(row => {
+    const normalized: Record<string, string> = {};
+    for (const key of Object.keys(row)) {
+      const normKey = String(key).trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+      normalized[normKey] = String(row[key]).trim();
+    }
+    return normalized;
+  });
+}
+
 router.post("/import", upload.single("file"), async (req, res) => {
   if (!req.file) {
-    res.status(400).json({ error: "No file uploaded. Please upload a CSV file." });
+    res.status(400).json({ error: "No file uploaded. Please upload a CSV or Excel (.xlsx) file." });
     return;
   }
 
-  if (!req.file.originalname.endsWith(".csv") && req.file.mimetype !== "text/csv") {
-    res.status(400).json({ error: "Only CSV files are supported." });
+  const name = req.file.originalname.toLowerCase();
+  const isCSV = name.endsWith(".csv") || req.file.mimetype === "text/csv";
+  const isExcel = name.endsWith(".xlsx") || name.endsWith(".xls") ||
+    req.file.mimetype === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+    req.file.mimetype === "application/vnd.ms-excel";
+
+  if (!isCSV && !isExcel) {
+    res.status(400).json({ error: "Only CSV or Excel (.xlsx / .xls) files are supported." });
     return;
   }
 
-  const csvText = req.file.buffer.toString("utf-8");
-  const rows = parseCSV(csvText);
+  let rows: Record<string, string>[];
+  try {
+    rows = isExcel ? parseExcel(req.file.buffer) : parseCSV(req.file.buffer.toString("utf-8"));
+  } catch {
+    res.status(400).json({ error: "Failed to parse the file. Make sure it is a valid CSV or Excel file." });
+    return;
+  }
 
   if (rows.length === 0) {
     res.status(400).json({ error: "CSV file is empty or has no data rows." });
