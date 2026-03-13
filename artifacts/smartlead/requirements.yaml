@@ -1,0 +1,16 @@
+packages:
+  "recharts": "For rendering beautiful lead data visualizations and dashboards"
+  "framer-motion": "For premium page transitions and micro-interactions"
+  "date-fns": "For formatting interaction timestamps and history"
+  "clsx": "For conditional class merging in UI components"
+  "tailwind-merge": "For merging tailwind classes seamlessly"
+
+images:
+  - path: "artifacts/smartlead/public/images/hero-bg.png"
+    description: "Dark, abstract, premium cyber-grid background with vibrant teal and deep green glowing light leaks, highly professional and modern tech feel"
+    aspect_ratio: "16:9"
+
+notes:
+  - API uses @workspace/api-client-react hooks.
+  - Auth relies on localStorage 'smartlead_auth' containing { user, token }.
+  - Wouter used for routing with custom AuthGuard.

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "SmartLead AI"
+version = "1.0.0"
+id = "artifacts/smartlead"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 19987
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/smartlead run dev"
+
+[services.env]
+PORT = "19987"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/smartlead", "run", "build"]
+publicDir = "artifacts/smartlead/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

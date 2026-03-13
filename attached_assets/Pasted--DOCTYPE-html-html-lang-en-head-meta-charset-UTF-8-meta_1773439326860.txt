@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartLead AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f0d;
+  --bg2: #0f1612;
+  --bg3: #141c18;
+  --card: #111a15;
+  --card2: #162019;
+  --accent: #00e5a0;
+  --accent2: #00b87a;
+  --accent-dim: rgba(0,229,160,0.12);
+  --accent-dim2: rgba(0,229,160,0.06);
+  --text: #e8f0ec;
+  --text2: #8fa898;
+  --text3: #4d6358;
+  --border: rgba(0,229,160,0.1);
+  --border2: rgba(255,255,255,0.06);
+  --red: #ff4d6a;
+  --amber: #ffb347;
+  --blue: #4da6ff;
+  --purple: #b47dff;
+  --green: #00e5a0;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.syne{font-family:'Syne',sans-serif}
+
+/* ─── PAGE SYSTEM ─── */
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--text3);border-radius:4px}
+
+/* ══════════════════════════════════════
+   HOME PAGE
+══════════════════════════════════════ */
+#home{background:var(--bg);position:relative;overflow:hidden}
+.home-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,229,160,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,0.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.home-glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,160,0.08) 0%,transparent 70%);top:-100px;right:-100px;pointer-events:none}
+.home-glow2{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,160,0.05) 0%,transparent 70%);bottom:100px;left:-100px;pointer-events:none}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 60px;position:relative;z-index:10}
+.nav-logo{display:flex;align-items:center;gap:10px}
+.nav-logo-icon{width:36px;height:36px;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#0a0f0d}
+.nav-logo-text{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;color:var(--text)}
+.nav-links{display:flex;gap:36px}
+.nav-links a{font-size:14px;color:var(--text2);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{background:var(--accent);color:#0a0f0d;padding:9px 22px;border-radius:50px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;border:none;display:flex;align-items:center;gap:7px;transition:all .2s}
+.nav-cta:hover{background:var(--accent2);transform:translateY(-1px)}
+
+.hero{padding:100px 60px 60px;position:relative;z-index:5;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--accent-dim);border:1px solid var(--border);border-radius:50px;padding:5px 14px;font-size:12px;color:var(--accent);font-weight:500;margin-bottom:24px}
+.hero-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.hero h1{font-family:'Syne',sans-serif;font-size:56px;font-weight:800;line-height:1.07;color:var(--text);margin-bottom:20px}
+.hero h1 em{font-style:italic;color:var(--accent);font-family:'Syne',sans-serif}
+.hero-sub{font-size:16px;color:var(--text2);line-height:1.7;margin-bottom:36px;font-weight:300;max-width:460px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:#0a0f0d;padding:13px 28px;border-radius:50px;font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,229,160,0.25)}
+.btn-outline{background:transparent;color:var(--text);padding:13px 28px;border-radius:50px;font-size:15px;cursor:pointer;border:1px solid var(--border2);transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-outline:hover{border-color:var(--border);background:var(--accent-dim2)}
+
+.hero-stats{display:flex;gap:32px;margin-top:48px;padding-top:32px;border-top:1px solid var(--border2)}
+.stat-item{display:flex;flex-direction:column;gap:4px}
+.stat-val{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:var(--text)}
+.stat-label{font-size:12px;color:var(--text2)}
+.stat-sep{width:1px;background:var(--border2)}
+
+/* Dashboard Preview */
+.hero-preview{position:relative}
+.preview-window{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.preview-bar{background:var(--bg3);padding:11px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border2)}
+.preview-dots{display:flex;gap:6px}
+.pd{width:11px;height:11px;border-radius:50%}
+.pd1{background:#ff5f57}.pd2{background:#ffbd2e}.pd3{background:#28c840}
+.preview-title{font-size:11px;color:var(--text3);margin-left:auto;margin-right:auto;font-family:'DM Sans',sans-serif}
+.live-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--accent);margin-left:auto}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+.preview-body{padding:16px}
+.mini-chart{height:90px;position:relative;margin-bottom:14px}
+.mini-chart svg{width:100%;height:100%}
+.mini-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mini-score{background:var(--bg3);border-radius:10px;padding:10px;border:1px solid var(--border2)}
+.mini-score-icon{font-size:16px;margin-bottom:4px}
+.mini-score-val{font-size:18px;font-weight:600;color:var(--text);font-family:'Syne',sans-serif}
+.mini-score-label{font-size:10px;color:var(--text2)}
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini-stat{background:var(--bg3);border-radius:8px;padding:8px 12px;font-size:11px;color:var(--text2);text-align:center}
+.mini-stat b{display:block;font-size:13px;color:var(--text);font-family:'Syne',sans-serif;font-weight:600}
+.preview-tag{position:absolute;bottom:-16px;right:20px;background:var(--accent);color:#0a0f0d;padding:7px 14px;border-radius:50px;font-size:12px;font-family:'Syne',sans-serif;font-weight:700;display:flex;align-items:center;gap:5px}
+
+.features{padding:80px 60px;max-width:1200px;margin:0 auto;position:relative;z-index:5}
+.section-eyebrow{font-size:12px;color:var(--accent);font-weight:500;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.features h2{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:var(--text);margin-bottom:48px;max-width:400px}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feat-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:28px;transition:all .3s;cursor:default}
+.feat-card:hover{border-color:var(--border);background:var(--card2);transform:translateY(-4px)}
+.feat-icon{width:44px;height:44px;border-radius:12px;background:var(--accent-dim);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:18px}
+.feat-card h3{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:var(--text);margin-bottom:10px}
+.feat-card p{font-size:13px;color:var(--text2);line-height:1.7}
+.feat-tag{display:inline-block;margin-top:14px;font-size:11px;color:var(--accent);background:var(--accent-dim);padding:3px 10px;border-radius:50px}
+
+.home-footer{padding:40px 60px;border-top:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto}
+.home-footer-text{font-size:13px;color:var(--text3)}
+
+/* ══════════════════════════════════════
+   LOGIN PAGE
+══════════════════════════════════════ */
+#login{background:var(--bg);display:flex;min-height:100vh}
+.login-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px;position:relative;overflow:hidden}
+.login-bg-pattern{position:absolute;inset:0;background-image:linear-gradient(rgba(0,229,160,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,160,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.login-glow{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,160,0.07) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.login-form-wrap{max-width:400px;width:100%;position:relative;z-index:2}
+.login-back{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:40px;transition:color .2s}
+.login-back:hover{color:var(--accent)}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:36px}
+.login-logo-icon{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#0a0f0d}
+.login-logo-text{font-family:'Syne',sans-serif;font-weight:700;font-size:18px}
+.login-form-wrap h2{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--text);margin-bottom:8px}
+.login-form-wrap p{font-size:14px;color:var(--text2);margin-bottom:36px}
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:12px;color:var(--text2);font-weight:500;margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase}
+.form-input{width:100%;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:13px 16px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--text3)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.login-btn{width:100%;background:var(--accent);color:#0a0f0d;padding:14px;border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-weight:700;font-size:15px;cursor:pointer;border:none;margin-top:8px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.login-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.login-divider{text-align:center;font-size:12px;color:var(--text3);margin:18px 0;position:relative}
+.login-divider::before,.login-divider::after{content:'';position:absolute;top:50%;width:40%;height:1px;background:var(--border2)}
+.login-divider::before{left:0}.login-divider::after{right:0}
+.login-demo-btn{width:100%;background:transparent;border:1px solid var(--border2);color:var(--text2);padding:12px;border-radius:var(--radius-sm);font-size:14px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.login-demo-btn:hover{border-color:var(--border);color:var(--text)}
+.error-msg{color:var(--red);font-size:12px;margin-top:6px;display:none}
+
+.login-right{width:480px;background:var(--bg2);border-left:1px solid var(--border2);padding:60px 40px;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;overflow:hidden}
+.login-right-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);text-align:center;margin-bottom:8px}
+.login-right-sub{font-size:13px;color:var(--text2);text-align:center;margin-bottom:36px}
+.login-features{display:flex;flex-direction:column;gap:12px;width:100%}
+.lf-item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:14px 16px}
+.lf-icon{width:36px;height:36px;border-radius:9px;background:var(--accent-dim);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.lf-text h4{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.lf-text p{font-size:11px;color:var(--text2)}
+.login-trust{display:flex;gap:20px;margin-top:32px;padding-top:24px;border-top:1px solid var(--border2);width:100%}
+.trust-item{text-align:center;flex:1}
+.trust-val{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--accent)}
+.trust-lab{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* ══════════════════════════════════════
+   APP SHELL (Dashboard, Lead, Viz)
+══════════════════════════════════════ */
+#app{display:none;min-height:100vh;background:var(--bg)}
+#app.active{display:flex}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border2);display:flex;flex-direction:column;padding:24px 0;position:fixed;left:0;top:0;bottom:0;z-index:100}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 22px 24px;border-bottom:1px solid var(--border2);margin-bottom:12px}
+.sb-logo-icon{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#0a0f0d;flex-shrink:0}
+.sb-logo-text{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;color:var(--text)}
+.sb-nav{flex:1;padding:0 12px;display:flex;flex-direction:column;gap:2px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;font-size:13px;color:var(--text2)}
+.sb-item:hover{background:var(--accent-dim2);color:var(--text)}
+.sb-item.active{background:var(--accent-dim);color:var(--accent);font-weight:500}
+.sb-icon{font-size:17px;width:20px;text-align:center;flex-shrink:0}
+.sb-section{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;padding:14px 12px 6px;font-weight:500}
+.sb-bottom{padding:16px 12px;border-top:1px solid var(--border2);margin-top:auto}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:background .2s}
+.sb-user:hover{background:var(--accent-dim2)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:#0a0f0d;flex-shrink:0}
+.sb-user-info{min-width:0}
+.sb-user-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-role{font-size:11px;color:var(--text2)}
+.sb-logout{font-size:11px;color:var(--text3);cursor:pointer;padding:2px 0;transition:color .2s}
+.sb-logout:hover{color:var(--red)}
+
+.main-content{flex:1;margin-left:220px;display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--border2);background:var(--bg);position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.topbar-search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:8px 14px;font-size:13px;color:var(--text2);cursor:text;width:200px;transition:border-color .2s}
+.topbar-search:focus-within{border-color:var(--border)}
+.topbar-search input{background:none;border:none;outline:none;color:var(--text);font-size:13px;width:100%;font-family:'DM Sans',sans-serif}
+.topbar-search input::placeholder{color:var(--text3)}
+.topbar-btn{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s;color:var(--text2)}
+.topbar-btn:hover{border-color:var(--border);color:var(--text);background:var(--card2)}
+.notif-badge{position:relative}
+.notif-badge::after{content:'3';position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700}
+
+.view{display:none;padding:24px 28px;flex:1}
+.view.active{display:block}
+
+/* ── DASHBOARD VIEW ── */
+.dash-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.metric-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:18px 20px;transition:border-color .2s}
+.metric-card:hover{border-color:var(--border)}
+.mc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mc-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.mc-icon-green{background:rgba(0,229,160,.12)}
+.mc-icon-blue{background:rgba(77,166,255,.12)}
+.mc-icon-amber{background:rgba(255,179,71,.12)}
+.mc-icon-red{background:rgba(255,77,106,.12)}
+.mc-trend{font-size:11px;font-weight:500;padding:3px 8px;border-radius:50px}
+.mc-trend-up{background:rgba(0,229,160,.12);color:var(--green)}
+.mc-trend-down{background:rgba(255,77,106,.12);color:var(--red)}
+.mc-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);margin-bottom:4px}
+.mc-label{font-size:12px;color:var(--text2)}
+
+.dash-row{display:grid;grid-template-columns:1fr 340px;gap:14px;margin-bottom:22px}
+.dash-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden}
+.dc-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border2)}
+.dc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--text)}
+.dc-action{font-size:12px;color:var(--accent);cursor:pointer}
+.filter-row{display:flex;gap:6px;padding:12px 20px;border-bottom:1px solid var(--border2)}
+.filter-chip{font-size:12px;padding:4px 12px;border-radius:50px;border:1px solid var(--border2);background:transparent;cursor:pointer;color:var(--text2);transition:all .2s}
+.filter-chip.active{background:var(--accent);color:#0a0f0d;border-color:var(--accent);font-weight:600}
+.lead-table{width:100%}
+.lt-header{display:grid;grid-template-columns:2.5fr 1.2fr 1fr 1.2fr 1.2fr 1fr;padding:10px 20px;font-size:11px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border2)}
+.lt-row{display:grid;grid-template-columns:2.5fr 1.2fr 1fr 1.2fr 1.2fr 1fr;padding:13px 20px;border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer;transition:background .15s;align-items:center}
+.lt-row:hover{background:var(--accent-dim2)}
+.lt-row:last-child{border-bottom:none}
+.lt-row.dbl-click{animation:rowFlash .3s ease}
+@keyframes rowFlash{0%,100%{background:transparent}50%{background:var(--accent-dim)}}
+.lead-identity{display:flex;align-items:center;gap:10px}
+.lead-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:'Syne',sans-serif;flex-shrink:0}
+.la-g{background:rgba(0,229,160,.15);color:var(--green)}
+.la-b{background:rgba(77,166,255,.15);color:var(--blue)}
+.la-p{background:rgba(180,125,255,.15);color:var(--purple)}
+.la-a{background:rgba(255,179,71,.15);color:var(--amber)}
+.la-r{background:rgba(255,77,106,.15);color:var(--red)}
+.lead-name{font-size:13px;font-weight:500;color:var(--text)}
+.lead-co{font-size:11px;color:var(--text2)}
+.score-col{display:flex;align-items:center;gap:8px}
+.score-num{font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.score-mini-bar{flex:1;height:4px;border-radius:2px;background:var(--bg3);overflow:hidden}
+.score-mini-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.badge{font-size:11px;padding:3px 10px;border-radius:50px;font-weight:600}
+.badge-high{background:rgba(0,229,160,.12);color:var(--green)}
+.badge-med{background:rgba(77,166,255,.12);color:var(--blue)}
+.badge-low{background:rgba(255,179,71,.12);color:var(--amber)}
+.badge-spam{background:rgba(255,77,106,.12);color:var(--red)}
+.action-text{font-size:11px;color:var(--text2)}
+.source-tag{font-size:11px;color:var(--text3)}
+.hint{font-size:11px;color:var(--text3);text-align:center;padding:12px;font-style:italic}
+
+/* Mini chart */
+.chart-area{padding:16px 20px 8px;height:180px;position:relative}
+canvas{display:block}
+
+/* Funnel */
+.funnel-body{padding:16px 20px}
+.funnel-item{margin-bottom:14px}
+.funnel-top{display:flex;justify-content:space-between;margin-bottom:6px}
+.funnel-stage{font-size:12px;color:var(--text2)}
+.funnel-count{font-size:12px;font-weight:600;color:var(--text)}
+.funnel-bar-bg{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.funnel-bar-fill{height:100%;border-radius:4px;transition:width .8s ease}
+
+/* ── LEAD DETAIL VIEW ── */
+.lead-detail-back{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);cursor:pointer;margin-bottom:20px;transition:color .2s}
+.lead-detail-back:hover{color:var(--accent)}
+.ld-top{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-bottom:20px}
+.ld-hero{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:24px}
+.ld-hero-top{display:flex;align-items:flex-start;gap:18px;margin-bottom:24px}
+.ld-avatar{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:22px;flex-shrink:0}
+.ld-info h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--text);margin-bottom:4px}
+.ld-info p{font-size:13px;color:var(--text2);margin-bottom:10px}
+.ld-tags{display:flex;gap:8px;flex-wrap:wrap}
+.ld-tag{font-size:11px;padding:3px 10px;border-radius:50px;border:1px solid var(--border2);color:var(--text2)}
+.ld-kv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ld-kv{display:flex;flex-direction:column;gap:3px}
+.ld-kv-key{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.ld-kv-val{font-size:14px;font-weight:500;color:var(--text)}
+
+.ld-score-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:16px}
+.ld-score-ring{position:relative;width:100px;height:100px;margin:0 auto}
+.ld-score-ring svg{transform:rotate(-90deg)}
+.ld-score-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ld-score-big{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text)}
+.ld-score-of{font-size:11px;color:var(--text3)}
+.ld-score-label{text-align:center;font-size:13px;font-weight:500}
+.ld-ai-rec{background:var(--accent-dim);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px}
+.ld-ai-rec-label{font-size:11px;color:var(--accent);font-weight:500;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.ld-ai-rec-text{font-size:13px;color:var(--text);line-height:1.6}
+.ld-signals{display:flex;flex-wrap:wrap;gap:6px}
+.signal-tag{font-size:11px;padding:3px 9px;border-radius:50px;background:var(--accent-dim);color:var(--accent);border:1px solid var(--border)}
+.signal-tag.neg{background:rgba(255,77,106,.1);color:var(--red);border-color:rgba(255,77,106,.2)}
+
+.ld-bottom-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* Pipeline */
+.pipeline-wrap{padding:20px}
+.pipeline-steps{display:flex;flex-direction:column;gap:0}
+.ps-item{display:flex;gap:14px;position:relative}
+.ps-left{display:flex;flex-direction:column;align-items:center;gap:0}
+.ps-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);background:var(--bg);flex-shrink:0;transition:all .3s;margin-top:3px}
+.ps-dot.done{background:var(--accent);border-color:var(--accent)}
+.ps-dot.current{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,229,160,.2)}
+.ps-line{width:2px;background:var(--border2);flex:1;min-height:24px;margin:3px 0}
+.ps-line.done{background:var(--accent)}
+.ps-content{padding-bottom:20px}
+.ps-stage{font-size:13px;font-weight:500;color:var(--text2)}
+.ps-stage.done,.ps-stage.current{color:var(--text)}
+.ps-date{font-size:11px;color:var(--text3);margin-top:2px}
+.ps-note{font-size:12px;color:var(--text2);margin-top:5px;line-height:1.5;background:var(--bg3);border-radius:6px;padding:7px 10px}
+
+/* Purchases */
+.purch-list{padding:16px 20px}
+.purch-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border2)}
+.purch-item:last-child{border-bottom:none}
+.purch-product{font-size:13px;font-weight:500;color:var(--text)}
+.purch-date{font-size:11px;color:var(--text3);margin-top:2px}
+.purch-amount{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--accent)}
+
+/* Notes */
+.note-list{padding:12px 20px}
+.note-item{padding:12px 0;border-bottom:1px solid var(--border2)}
+.note-item:last-child{border-bottom:none}
+.note-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.note-channel{font-size:11px;padding:2px 8px;border-radius:50px;font-weight:500}
+.nc-email{background:rgba(77,166,255,.12);color:var(--blue)}
+.nc-call{background:rgba(0,229,160,.12);color:var(--green)}
+.nc-meeting{background:rgba(180,125,255,.12);color:var(--purple)}
+.nc-whatsapp{background:rgba(0,229,160,.12);color:var(--green)}
+.note-date{font-size:11px;color:var(--text3)}
+.note-sent{font-size:11px;margin-left:auto;padding:2px 8px;border-radius:50px}
+.ns-pos{background:rgba(0,229,160,.1);color:var(--green)}
+.ns-neu{background:rgba(143,168,152,.1);color:var(--text2)}
+.ns-neg{background:rgba(255,77,106,.1);color:var(--red)}
+.note-text{font-size:13px;color:var(--text2);line-height:1.6}
+
+/* ── VISUALIZATION VIEW ── */
+.viz-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.viz-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius)}
+.viz-head{padding:16px 20px;border-bottom:1px solid var(--border2)}
+.viz-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;color:var(--text)}
+.viz-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.viz-body{padding:16px 20px}
+.bar-chart-h{display:flex;flex-direction:column;gap:10px}
+.bch-item{display:flex;align-items:center;gap:10px}
+.bch-label{font-size:12px;color:var(--text2);width:80px;text-align:right;flex-shrink:0}
+.bch-bar-bg{flex:1;height:20px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.bch-bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;color:#0a0f0d;font-weight:600;font-family:'Syne',sans-serif;transition:width 1s ease}
+.bch-val{font-size:12px;font-weight:600;color:var(--text);width:40px;font-family:'Syne',sans-serif}
+
+.donut-wrap{display:flex;align-items:center;gap:24px;justify-content:center;padding:20px 0}
+.donut-legend{display:flex;flex-direction:column;gap:10px}
+.dl-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.dl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dl-label{color:var(--text2)}
+.dl-val{margin-left:auto;font-weight:600;color:var(--text);font-family:'Syne',sans-serif}
+
+.rep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.rep-card{background:var(--bg3);border-radius:10px;padding:14px;text-align:center;border:1px solid var(--border2)}
+.rep-av{width:40px;height:40px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px}
+.rep-name{font-size:12px;font-weight:500;color:var(--text);margin-bottom:4px}
+.rep-score{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent)}
+.rep-label{font-size:10px;color:var(--text2)}
+.rep-mini-stats{display:flex;gap:8px;margin-top:10px;justify-content:center}
+.rms{font-size:11px;color:var(--text3)}
+.rms b{display:block;font-size:12px;font-weight:600;color:var(--text2)}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease forwards}
+.delay-1{animation-delay:.1s}.delay-2{animation-delay:.2s}.delay-3{animation-delay:.3s}
+@keyframes shimmer{from{opacity:.5}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HOME PAGE ══════════════════ -->
+<div id="home" class="page active">
+  <div class="home-grid"></div>
+  <div class="home-glow"></div>
+  <div class="home-glow2"></div>
+
+  <nav>
+    <div class="nav-logo">
+      <div class="nav-logo-icon">SL</div>
+      <span class="nav-logo-text">SmartLead AI</span>
+    </div>
+    <div class="nav-links">
+      <a href="#">Features</a>
+      <a href="#">Process</a>
+      <a href="#">About</a>
+    </div>
+    <button class="nav-cta" onclick="goTo('login')">Get Started →</button>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="hero-dot"></span>
+        AI-Powered CRM Intelligence
+      </div>
+      <h1 class="syne">Decode your<br><em>leads.</em></h1>
+      <p class="hero-sub">Upload interaction data from emails, chats, and meetings. SmartLead AI generates real-time lead scores, spam detection, and next-step recommendations — in seconds.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="goTo('login')">Analyze Now →</button>
+        <button class="btn-outline">See Features</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-val syne">2,500+</span>
+          <span class="stat-label">Leads Analyzed</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <span class="stat-val syne">94%</span>
+          <span class="stat-label">Score Accuracy</span>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat-item">
+          <span class="stat-val syne">&lt;2s</span>
+          <span class="stat-label">Analysis Speed</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-preview">
+      <div class="preview-window">
+        <div class="preview-bar">
+          <div class="preview-dots"><div class="pd pd1"></div><div class="pd pd2"></div><div class="pd pd3"></div></div>
+          <span class="preview-title">analytics dashboard</span>
+          <div class="live-badge"><div class="live-dot"></div>live</div>
+        </div>
+        <div class="preview-body">
+          <div class="mini-chart">
+            <svg viewBox="0 0 400 90" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00e5a0" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#00e5a0" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,70 C40,65 60,45 100,38 C140,30 160,20 200,15 C240,10 280,18 320,12 C360,6 380,8 400,5" fill="none" stroke="#00e5a0" stroke-width="2.5"/>
+              <path d="M0,70 C40,65 60,45 100,38 C140,30 160,20 200,15 C240,10 280,18 320,12 C360,6 380,8 400,5 L400,90 L0,90 Z" fill="url(#cg)"/>
+              <path d="M0,60 C40,62 80,58 120,55 C160,52 200,50 240,52 C280,54 320,50 360,48 C380,47 395,46 400,45" fill="none" stroke="#ff4d6a" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.5"/>
+              <text x="0" y="88" fill="#4d6358" font-size="8" font-family="DM Sans">Mon</text>
+              <text x="55" y="88" fill="#4d6358" font-size="8" font-family="DM Sans">Tue</text>
+              <text x="110" y="88" fill="#4d6358" font-size="8" font-family="DM Sans">Wed</text>
+              <text x="170" y="88" fill="#4d6358" font-size="8" font-family="DM Sans">Thu</text>
+              <text x="230" y="88" fill="#4d6358" font-size="8" font-family="DM Sans">Fri</text>
+              <text x="290" y="88" fill="#4d6358" font-size="8" font-family="DM Sans">Sat</text>
+              <text x="355" y="88" fill="#4d6358" font-size="8" font-family="DM Sans">Sun</text>
+            </svg>
+          </div>
+          <div class="mini-scores">
+            <div class="mini-score"><div class="mini-score-icon">😊</div><div class="mini-score-val">68%</div><div class="mini-score-label" style="color:#00e5a0">Positive</div></div>
+            <div class="mini-score"><div class="mini-score-icon">😐</div><div class="mini-score-val">24%</div><div class="mini-score-label" style="color:#8fa898">Neutral</div></div>
+            <div class="mini-score"><div class="mini-score-icon">😞</div><div class="mini-score-val">8%</div><div class="mini-score-label" style="color:#ff4d6a">Negative</div></div>
+          </div>
+          <div class="mini-stats">
+            <div class="mini-stat"><b>2,847</b>messages analyzed</div>
+            <div class="mini-stat"><b>Avg score: 71</b>this week</div>
+          </div>
+        </div>
+      </div>
+      <div class="preview-tag">⚡ &lt;2s analysis</div>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="section-eyebrow">Capabilities</div>
+    <h2 class="syne">Everything your sales team needs</h2>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">🧠</div><h3>NLP Sentiment Analysis</h3><p>Deep analysis of every email, chat and note to extract emotional context and buyer intent.</p><span class="feat-tag">TextBlob + VADER</span></div>
+      <div class="feat-card"><div class="feat-icon">🎯</div><h3>Intent Detection</h3><p>Automatically identifies demo requests, pricing inquiries, and contract signals from raw text.</p><span class="feat-tag">Keyword + ML</span></div>
+      <div class="feat-card"><div class="feat-icon">🛡️</div><h3>Spam Detection</h3><p>Flags bot-generated or low-quality leads using domain analysis and behavioral patterns.</p><span class="feat-tag">Rule-based + NLP</span></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><h3>Lead Scoring 0–100</h3><p>Multi-factor scoring engine combining sentiment, frequency, intent, and purchase history.</p><span class="feat-tag">Custom Algorithm</span></div>
+      <div class="feat-card"><div class="feat-icon">💡</div><h3>Next Action Recommendation</h3><p>AI-powered suggestions for the best next step — demo, follow-up, proposal, or archive.</p><span class="feat-tag">Rule Engine</span></div>
+      <div class="feat-card"><div class="feat-icon">📈</div><h3>Pipeline Visualization</h3><p>Real-time dashboard with funnel analytics, rep performance, and conversion tracking.</p><span class="feat-tag">Chart.js</span></div>
+    </div>
+  </div>
+
+  <div class="home-footer" style="max-width:100%;padding:30px 60px">
+    <span class="home-footer-text">© 2026 SmartLead AI · Intelligent Lead Insights System</span>
+    <button class="btn-primary" style="font-size:13px;padding:9px 20px" onclick="goTo('login')">Launch App →</button>
+  </div>
+</div>
+
+<!-- ══════════════════ LOGIN PAGE ══════════════════ -->
+<div id="login" class="page">
+  <div style="display:flex;min-height:100vh">
+    <div class="login-left">
+      <div class="login-bg-pattern"></div>
+      <div class="login-glow"></div>
+      <div class="login-form-wrap">
+        <div class="login-back" onclick="goTo('home')">← Back to home</div>
+        <div class="login-logo">
+          <div class="login-logo-icon">SL</div>
+          <span class="syne" style="font-weight:700;font-size:18px">SmartLead AI</span>
+        </div>
+        <h2>Welcome back</h2>
+        <p>Sign in as a Sales Representative</p>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" id="email-input" type="email" placeholder="rep@company.com" value="sarah@nexuscorp.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" id="pass-input" type="password" placeholder="••••••••" value="password123">
+          <div class="error-msg" id="err-msg">Invalid credentials. Try demo login below.</div>
+        </div>
+        <button class="login-btn" onclick="doLogin()">Sign In →</button>
+        <div class="login-divider">or</div>
+        <button class="login-demo-btn" onclick="demoLogin()">Continue with Demo Account</button>
+      </div>
+    </div>
+    <div class="login-right">
+      <div class="login-right-title">Why SmartLead AI?</div>
+      <div class="login-right-sub">The complete AI-powered lead intelligence platform</div>
+      <div class="login-features">
+        <div class="lf-item"><div class="lf-icon">🎯</div><div class="lf-text"><h4>Instant lead scoring</h4><p>0-100 score generated from all interactions in under 2 seconds</p></div></div>
+        <div class="lf-item"><div class="lf-icon">🛡️</div><div class="lf-text"><h4>Spam detection</h4><p>Automatically flags fake leads so you don't waste effort</p></div></div>
+        <div class="lf-item"><div class="lf-icon">💡</div><div class="lf-text"><h4>AI recommendations</h4><p>Know exactly what to do next for every single lead</p></div></div>
+        <div class="lf-item"><div class="lf-icon">📊</div><div class="lf-text"><h4>Visual analytics</h4><p>Pipeline funnel, sentiment trends, and rep performance</p></div></div>
+      </div>
+      <div class="login-trust">
+        <div class="trust-item"><div class="trust-val">94%</div><div class="trust-lab">Accuracy</div></div>
+        <div class="trust-item"><div class="trust-val">2,500</div><div class="trust-lab">Leads</div></div>
+        <div class="trust-item"><div class="trust-val">&lt;2s</div><div class="trust-lab">Analysis</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ APP SHELL ══════════════════ -->
+<div id="app" class="page">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">SL</div>
+      <span class="sb-logo-text">SmartLead AI</span>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="sb-item active" onclick="showView('dashboard',this)"><span class="sb-icon">📊</span>Dashboard</div>
+      <div class="sb-item" onclick="showView('visualization',this)"><span class="sb-icon">📈</span>Visualizations</div>
+      <div class="sb-section">Leads</div>
+      <div class="sb-item" onclick="showView('dashboard',this);scrollToLeads()"><span class="sb-icon">👥</span>All Leads</div>
+      <div class="sb-item" onclick="filterAndGo('high')"><span class="sb-icon">⭐</span>High Potential</div>
+      <div class="sb-item" onclick="filterAndGo('spam')"><span class="sb-icon">🚫</span>Spam Detected</div>
+      <div class="sb-section">Tools</div>
+      <div class="sb-item"><span class="sb-icon">⚙️</span>Settings</div>
+    </div>
+    <div class="sb-bottom">
+      <div class="sb-user">
+        <div class="sb-avatar" id="sb-av">SR</div>
+        <div class="sb-user-info">
+          <div class="sb-user-name" id="sb-name">Sarah Rep</div>
+          <div class="sb-user-role">Sales Representative</div>
+        </div>
+      </div>
+      <div class="sb-logout" onclick="goTo('login')" style="padding:6px 12px">← Sign out</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title" id="view-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="topbar-search"><span style="color:var(--text3);font-size:14px">🔍</span><input type="text" placeholder="Search leads..." oninput="searchLeads(this.value)"></div>
+        <div class="topbar-btn notif-badge">🔔</div>
+        <div class="topbar-btn">⚙️</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="v-dashboard">
+      <div style="margin-bottom:20px">
+        <div style="font-size:13px;color:var(--text2)">Welcome back, <span id="greet-name" style="color:var(--accent)">Sarah</span> 👋 — <span style="color:var(--text3)">Friday, March 13 2026</span></div>
+      </div>
+      <div class="dash-metrics">
+        <div class="metric-card fade-up"><div class="mc-top"><div class="mc-icon mc-icon-green">👥</div><span class="mc-trend mc-trend-up">+12%</span></div><div class="mc-val">2,500</div><div class="mc-label">Total Leads</div></div>
+        <div class="metric-card fade-up delay-1"><div class="mc-top"><div class="mc-icon mc-icon-blue">⭐</div><span class="mc-trend mc-trend-up">+8%</span></div><div class="mc-val">750</div><div class="mc-label">High Potential</div></div>
+        <div class="metric-card fade-up delay-2"><div class="mc-top"><div class="mc-icon mc-icon-amber">📊</div><span class="mc-trend mc-trend-up">+4pts</span></div><div class="mc-val">63</div><div class="mc-label">Avg Lead Score</div></div>
+        <div class="metric-card fade-up delay-3"><div class="mc-top"><div class="mc-icon mc-icon-red">🚫</div><span class="mc-trend mc-trend-down">18%</span></div><div class="mc-val">450</div><div class="mc-label">Spam Detected</div></div>
+      </div>
+
+      <div class="dash-row">
+        <div class="dash-card" id="lead-list-card">
+          <div class="dc-head"><span class="dc-title">Lead Rankings</span><span class="dc-action">Export CSV</span></div>
+          <div class="filter-row" id="filter-row">
+            <button class="filter-chip active" onclick="filterLeads('all',this)">All</button>
+            <button class="filter-chip" onclick="filterLeads('high',this)">High Potential</button>
+            <button class="filter-chip" onclick="filterLeads('medium',this)">Medium</button>
+            <button class="filter-chip" onclick="filterLeads('low',this)">Low</button>
+            <button class="filter-chip" onclick="filterLeads('spam',this)">Spam</button>
+          </div>
+          <div class="lt-header">
+            <div>Lead</div><div>Score</div><div>Class</div><div>Next Action</div><div>Source</div><div>Last Contact</div>
+          </div>
+          <div id="lead-tbody"></div>
+          <div class="hint">Double-click any lead to view full details</div>
+        </div>
+
+        <div>
+          <!-- Funnel -->
+          <div class="dash-card" style="margin-bottom:14px">
+            <div class="dc-head"><span class="dc-title">Sales Funnel</span><span class="dc-action">View all</span></div>
+            <div class="funnel-body">
+              <div class="funnel-item"><div class="funnel-top"><span class="funnel-stage">Prospect</span><span class="funnel-count">2,500</span></div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:100%;background:var(--accent)"></div></div></div>
+              <div class="funnel-item"><div class="funnel-top"><span class="funnel-stage">Qualified</span><span class="funnel-count">1,200</span></div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:48%;background:var(--blue)"></div></div></div>
+              <div class="funnel-item"><div class="funnel-top"><span class="funnel-stage">Demo Done</span><span class="funnel-count">540</span></div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:21.6%;background:var(--purple)"></div></div></div>
+              <div class="funnel-item"><div class="funnel-top"><span class="funnel-stage">Proposal Sent</span><span class="funnel-count">210</span></div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:8.4%;background:var(--amber)"></div></div></div>
+              <div class="funnel-item"><div class="funnel-top"><span class="funnel-stage">Closed Won</span><span class="funnel-count">87</span></div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:3.5%;background:var(--green)"></div></div></div>
+            </div>
+          </div>
+          <!-- Sentiment -->
+          <div class="dash-card">
+            <div class="dc-head"><span class="dc-title">Sentiment Split</span></div>
+            <div style="padding:16px 20px">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--green)">Positive</span><span style="color:var(--text)">68%</span></div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:68%;background:var(--green)"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--text2)">Neutral</span><span style="color:var(--text)">24%</span></div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:24%;background:var(--text3)"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="color:var(--red)">Negative</span><span style="color:var(--text)">8%</span></div><div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:8%;background:var(--red)"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEAD DETAIL VIEW -->
+    <div class="view" id="v-leaddetail">
+      <div class="lead-detail-back" onclick="showView('dashboard',null)">← Back to Dashboard</div>
+      <div id="ld-content"></div>
+    </div>
+
+    <!-- VISUALIZATION VIEW -->
+    <div class="view" id="v-visualization">
+      <div style="margin-bottom:20px">
+        <h2 class="syne" style="font-size:20px;font-weight:700;color:var(--text)">Analytics & Visualizations</h2>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px">Lead data insights, pipeline performance, and sales rep metrics</div>
+      </div>
+      <div class="viz-grid">
+        <!-- Score Distribution -->
+        <div class="viz-card">
+          <div class="viz-head"><div class="viz-title">Lead Score Distribution</div><div class="viz-sub">Spread across scoring tiers</div></div>
+          <div class="viz-body">
+            <div class="bar-chart-h">
+              <div class="bch-item"><span class="bch-label">80–100</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:30%;background:var(--green)">750</div></div><span class="bch-val" style="color:var(--green)">750</span></div>
+              <div class="bch-item"><span class="bch-label">50–79</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:32%;background:var(--blue)">800</div></div><span class="bch-val" style="color:var(--blue)">800</span></div>
+              <div class="bch-item"><span class="bch-label">20–49</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:20%;background:var(--amber)">500</div></div><span class="bch-val" style="color:var(--amber)">500</span></div>
+              <div class="bch-item"><span class="bch-label">0–19</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:18%;background:var(--red)">450</div></div><span class="bch-val" style="color:var(--red)">450</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- Leads by Industry -->
+        <div class="viz-card">
+          <div class="viz-head"><div class="viz-title">Leads by Industry</div><div class="viz-sub">Top industries in pipeline</div></div>
+          <div class="viz-body">
+            <div class="bar-chart-h">
+              <div class="bch-item"><span class="bch-label">SaaS</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:68%;background:var(--accent)">420</div></div><span class="bch-val">420</span></div>
+              <div class="bch-item"><span class="bch-label">Finance</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:52%;background:var(--blue)">320</div></div><span class="bch-val">320</span></div>
+              <div class="bch-item"><span class="bch-label">Healthcare</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:38%;background:var(--purple)">235</div></div><span class="bch-val">235</span></div>
+              <div class="bch-item"><span class="bch-label">Retail</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:28%;background:var(--amber)">175</div></div><span class="bch-val">175</span></div>
+              <div class="bch-item"><span class="bch-label">Others</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:22%;background:var(--text3)">140</div></div><span class="bch-val">140</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- Lead Source Donut -->
+        <div class="viz-card">
+          <div class="viz-head"><div class="viz-title">Lead Source Breakdown</div><div class="viz-sub">Where leads are coming from</div></div>
+          <div class="viz-body">
+            <div class="donut-wrap">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#141c18" stroke-width="20"/>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#00e5a0" stroke-width="20" stroke-dasharray="120 181" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#4da6ff" stroke-width="20" stroke-dasharray="72 229" stroke-dashoffset="-120" transform="rotate(-90 60 60)"/>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#b47dff" stroke-width="20" stroke-dasharray="54 247" stroke-dashoffset="-192" transform="rotate(-90 60 60)"/>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#ffb347" stroke-width="20" stroke-dasharray="36 265" stroke-dashoffset="-246" transform="rotate(-90 60 60)"/>
+                <text x="60" y="56" text-anchor="middle" fill="#e8f0ec" font-size="14" font-weight="700" font-family="Syne">2,500</text>
+                <text x="60" y="68" text-anchor="middle" fill="#4d6358" font-size="8" font-family="DM Sans">total</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="dl-item"><div class="dl-dot" style="background:var(--green)"></div><span class="dl-label">LinkedIn</span><span class="dl-val" style="color:var(--green)">40%</span></div>
+                <div class="dl-item"><div class="dl-dot" style="background:var(--blue)"></div><span class="dl-label">Website</span><span class="dl-val" style="color:var(--blue)">24%</span></div>
+                <div class="dl-item"><div class="dl-dot" style="background:var(--purple)"></div><span class="dl-label">Referral</span><span class="dl-val" style="color:var(--purple)">18%</span></div>
+                <div class="dl-item"><div class="dl-dot" style="background:var(--amber)"></div><span class="dl-label">Ads</span><span class="dl-val" style="color:var(--amber)">12%</span></div>
+                <div class="dl-item"><div class="dl-dot" style="background:var(--text3)"></div><span class="dl-label">Other</span><span class="dl-val">6%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Intent Signals -->
+        <div class="viz-card">
+          <div class="viz-head"><div class="viz-title">Top Intent Signals Detected</div><div class="viz-sub">Across all analyzed interactions</div></div>
+          <div class="viz-body">
+            <div class="bar-chart-h">
+              <div class="bch-item"><span class="bch-label" style="width:100px">Demo Req.</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:74%;background:var(--accent)">1,847</div></div><span class="bch-val">1,847</span></div>
+              <div class="bch-item"><span class="bch-label" style="width:100px">Pricing Inq.</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:60%;background:var(--blue)">1,500</div></div><span class="bch-val">1,500</span></div>
+              <div class="bch-item"><span class="bch-label" style="width:100px">Contract</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:32%;background:var(--purple)">800</div></div><span class="bch-val">800</span></div>
+              <div class="bch-item"><span class="bch-label" style="width:100px">Budget Disc.</span><div class="bch-bar-bg"><div class="bch-bar-fill" style="width:24%;background:var(--amber)">600</div></div><span class="bch-val">600</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sales Rep Performance -->
+      <div class="viz-card" style="margin-bottom:14px">
+        <div class="viz-head"><div class="viz-title">Sales Representative Performance Review</div><div class="viz-sub">Score based on closed deals, avg lead score, and response time</div></div>
+        <div class="viz-body">
+          <div class="rep-grid">
+            <div class="rep-card"><div class="rep-av la-g">SR</div><div class="rep-name">Sarah Chen</div><div class="rep-score">92</div><div class="rep-label">Performance Score</div><div class="rep-mini-stats"><div class="rms"><b>34</b>Closed</div><div class="rms"><b>71</b>Avg Score</div><div class="rms"><b>1.2h</b>Resp.</div></div></div>
+            <div class="rep-card"><div class="rep-av la-b">JO</div><div class="rep-name">James O'Brien</div><div class="rep-score">85</div><div class="rep-label">Performance Score</div><div class="rep-mini-stats"><div class="rms"><b>28</b>Closed</div><div class="rms"><b>68</b>Avg Score</div><div class="rms"><b>2.1h</b>Resp.</div></div></div>
+            <div class="rep-card"><div class="rep-av la-p">PS</div><div class="rep-name">Priya Sharma</div><div class="rep-score">79</div><div class="rep-label">Performance Score</div><div class="rep-mini-stats"><div class="rms"><b>21</b>Closed</div><div class="rms"><b>65</b>Avg Score</div><div class="rms"><b>3.4h</b>Resp.</div></div></div>
+            <div class="rep-card"><div class="rep-av la-a">MD</div><div class="rep-name">Marco Delgado</div><div class="rep-score">71</div><div class="rep-label">Performance Score</div><div class="rep-mini-stats"><div class="rms"><b>18</b>Closed</div><div class="rms"><b>60</b>Avg Score</div><div class="rms"><b>4.0h</b>Resp.</div></div></div>
+            <div class="rep-card"><div class="rep-av la-g">LN</div><div class="rep-name">Lisa Nguyen</div><div class="rep-score">88</div><div class="rep-label">Performance Score</div><div class="rep-mini-stats"><div class="rms"><b>31</b>Closed</div><div class="rms"><b>70</b>Avg Score</div><div class="rms"><b>1.8h</b>Resp.</div></div></div>
+            <div class="rep-card"><div class="rep-av la-r">TE</div><div class="rep-name">Tom Eriksson</div><div class="rep-score">63</div><div class="rep-label">Performance Score</div><div class="rep-mini-stats"><div class="rms"><b>14</b>Closed</div><div class="rms"><b>55</b>Avg Score</div><div class="rms"><b>5.2h</b>Resp.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const LEADS = [
+  {id:1,name:"Sarah Chen",company:"Nexus Corp",industry:"SaaS",email:"s.chen@nexus.com",phone:"+1 415-220-1234",source:"LinkedIn",score:91,cls:"high",av:"SC",avc:"la-g",sentiment:"Positive",sentScore:0.82,intent:["Demo Request","Pricing Inquiry","Contract Discussion"],spam:false,interactions:6,rec:"Schedule a product demo this week",lastContact:"Mar 12",
+   pipeline:[{stage:"Prospect",date:"Jan 15",done:true,note:"Initial contact via LinkedIn"},{stage:"Qualified",date:"Feb 3",done:true,note:"Discovery call completed, strong fit confirmed"},{stage:"Demo Done",date:"Feb 18",done:true,note:"45-min live demo — very engaged, requested team walkthrough"},{stage:"Proposal Sent",date:"Mar 5",done:true,note:"Custom proposal sent, awaiting review"},{stage:"Closing",date:"Mar 12",done:false,note:"Currently in stage — following up on proposal"}],
+   purchases:[{product:"Starter Plan",amount:199,date:"Dec 2025"},{product:"Add-on: Analytics",amount:49,date:"Jan 2026"}],
+   notes:[{channel:"Call",date:"Mar 12",text:"Discussed enterprise plan pricing. Very interested, asked for ROI breakdown.",sent:"pos"},{channel:"Demo",date:"Mar 8",text:"Attended 45-min demo. Requested a custom walkthrough for her team.",sent:"pos"},{channel:"Email",date:"Mar 3",text:"Replied within 2 hours. Asked about Salesforce integration.",sent:"pos"},{channel:"WhatsApp",date:"Feb 20",text:"Confirmed demo time. Mentioned urgency — Q1 budget decision soon.",sent:"pos"}]},
+  {id:2,name:"James O'Brien",company:"Meridian Ltd",industry:"Finance",email:"j.obrien@meridian.io",phone:"+44 20-7946-0012",source:"Referral",score:78,cls:"high",av:"JO",avc:"la-b",sentiment:"Positive",sentScore:0.61,intent:["Contract Discussion","Pricing Inquiry"],spam:false,interactions:4,rec:"Send proposal & compliance case studies",lastContact:"Mar 10",
+   pipeline:[{stage:"Prospect",date:"Jan 20",done:true,note:"Referral from existing customer"},{stage:"Qualified",date:"Feb 8",done:true,note:"Strong interest in enterprise compliance tier"},{stage:"Demo Done",date:"Feb 28",done:true,note:"Team demo completed with procurement"},{stage:"Proposal Sent",date:"Mar 6",done:false,note:"Currently in stage — proposal under review"}],
+   purchases:[],
+   notes:[{channel:"Meeting",date:"Mar 10",text:"Met with procurement team. Discussed 12-month contract terms.",sent:"pos"},{channel:"Call",date:"Mar 5",text:"Asked about SOC 2 and GDPR compliance. Positive overall tone.",sent:"neu"},{channel:"Email",date:"Feb 28",text:"Follow-up post-demo. Requested pricing breakdown for 50 seats.",sent:"pos"}]},
+  {id:3,name:"Priya Sharma",company:"BlueWave Tech",industry:"Healthcare",email:"priya@bluewave.co",phone:"+91 98200-44321",source:"Web Form",score:65,cls:"medium",av:"PS",avc:"la-p",sentiment:"Neutral",sentScore:0.2,intent:["Pricing Inquiry"],spam:false,interactions:3,rec:"Follow up with tailored pricing deck",lastContact:"Mar 9",
+   pipeline:[{stage:"Prospect",date:"Feb 1",done:true,note:"Inbound web form submission"},{stage:"Qualified",date:"Feb 15",done:true,note:"Initial call — evaluating 3 vendors"},{stage:"Demo Done",date:"Mar 1",done:false,note:"Currently in stage — demo scheduled"}],
+   purchases:[],
+   notes:[{channel:"Email",date:"Mar 9",text:"Asked about annual plan discount. No commitment yet.",sent:"neu"},{channel:"Call",date:"Mar 2",text:"Initial discovery call. Still evaluating 3 vendors.",sent:"neu"}]},
+  {id:4,name:"Marco Delgado",company:"Orion Media",industry:"Marketing",email:"marco@orionmedia.com",phone:"+34 91-555-0192",source:"Ad Campaign",score:54,cls:"medium",av:"MD",avc:"la-a",sentiment:"Neutral",sentScore:0.05,intent:["General Inquiry"],spam:false,interactions:2,rec:"Send educational content first",lastContact:"Mar 7",
+   pipeline:[{stage:"Prospect",date:"Feb 10",done:true,note:"Clicked on Google Ads campaign"},{stage:"Qualified",date:"Feb 22",done:false,note:"Currently in stage — nurturing"}],
+   purchases:[],
+   notes:[{channel:"Email",date:"Mar 7",text:"Downloaded whitepaper. No follow-up questions yet.",sent:"neu"}]},
+  {id:5,name:"bot4872@tmp.xyz",company:"Unknown",industry:"Unknown",email:"bot4872@tmp.xyz",phone:"—",source:"Web Form",score:4,cls:"spam",av:"?",avc:"la-r",sentiment:"Negative",sentScore:-0.8,intent:["None"],spam:true,interactions:1,rec:"Mark as spam and archive",lastContact:"Mar 6",
+   pipeline:[{stage:"Prospect",date:"Mar 6",done:true,note:"Flagged as spam on entry"}],
+   purchases:[],
+   notes:[{channel:"Email",date:"Mar 6",text:"Lorem ipsum dolor sit amet. No real inquiry content. Automated message detected.",sent:"neg"}]},
+  {id:6,name:"Lisa Nguyen",company:"Stackflow AI",industry:"AI / ML",email:"lisa@stackflow.ai",phone:"+1 628-110-9988",source:"LinkedIn",score:88,cls:"high",av:"LN",avc:"la-g",sentiment:"Positive",sentScore:0.77,intent:["Demo Request","Pricing Inquiry"],spam:false,interactions:5,rec:"Offer personalized live demo — high-fit lead",lastContact:"Mar 12",
+   pipeline:[{stage:"Prospect",date:"Jan 28",done:true,note:"Discovered via LinkedIn content"},{stage:"Qualified",date:"Feb 10",done:true,note:"Strong product-market fit"},{stage:"Demo Done",date:"Feb 25",done:true,note:"Enthusiastic about NLP features and API access"},{stage:"Proposal Sent",date:"Mar 8",done:false,note:"Currently in stage"}],
+   purchases:[{product:"API Access Trial",amount:0,date:"Feb 2026"}],
+   notes:[{channel:"Call",date:"Mar 12",text:"Very excited about NLP features. Asked about API rate limits and custom models.",sent:"pos"},{channel:"Email",date:"Mar 9",text:"Shared internal use case doc. Wants CRM integration.",sent:"pos"},{channel:"Meeting",date:"Feb 25",text:"Team demo with CTO present. Strong technical interest.",sent:"pos"}]},
+  {id:7,name:"Tom Eriksson",company:"Glacier Retail",industry:"E-commerce",email:"tom@glacier.se",phone:"+46 70-221-4433",source:"Cold Outreach",score:31,cls:"low",av:"TE",avc:"la-r",sentiment:"Negative",sentScore:-0.4,intent:["None"],spam:false,interactions:2,rec:"Deprioritize — re-engage in 30 days",lastContact:"Mar 4",
+   pipeline:[{stage:"Prospect",date:"Feb 5",done:true,note:"Cold outreach via email"},{stage:"Qualified",date:"Feb 18",done:false,note:"Currently in stage — low engagement"}],
+   purchases:[],
+   notes:[{channel:"Call",date:"Mar 4",text:"Not interested at the moment. Mentioned budget freeze until Q3.",sent:"neg"},{channel:"Email",date:"Feb 18",text:"Replied briefly. No specific interest indicated.",sent:"neg"}]}
+];
+
+let currentFilter='all';
+let currentUser={name:'Sarah Chen',initials:'SC'};
+
+// ── NAVIGATION ──
+function goTo(id){
+  document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none'});
+  const el=document.getElementById(id);
+  el.style.display=id==='app'?'flex':'block';
+  el.classList.add('active');
+  if(id==='app')renderLeads();
+}
+
+function showView(id, btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+id).classList.add('active');
+  if(btn){
+    document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const titles={dashboard:'Dashboard',leaddetail:'Lead Detail',visualization:'Visualizations'};
+  document.getElementById('view-title').textContent=titles[id]||'Dashboard';
+}
+
+function doLogin(){
+  const email=document.getElementById('email-input').value;
+  const pass=document.getElementById('pass-input').value;
+  if(email && pass.length>=6){
+    const name=email.split('@')[0].replace(/\./g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+    setUser(name);
+    goTo('app');
+  } else {
+    document.getElementById('err-msg').style.display='block';
+  }
+}
+function demoLogin(){setUser('Sarah Chen');goTo('app')}
+function setUser(name){
+  currentUser={name,initials:name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)};
+  document.getElementById('sb-name').textContent=name;
+  document.getElementById('sb-av').textContent=currentUser.initials;
+  document.getElementById('greet-name').textContent=name.split(' ')[0];
+}
+
+function scrollToLeads(){setTimeout(()=>document.getElementById('lead-list-card').scrollIntoView({behavior:'smooth'}),100)}
+function filterAndGo(f){showView('dashboard',document.querySelector('.sb-item'));filterLeads(f,document.querySelector(`.filter-chip[onclick*="${f}"]`))}
+
+// ── LEAD RENDERING ──
+function scoreColor(s){return s>=80?'var(--green)':s>=50?'var(--blue)':s>=20?'var(--amber)':'var(--red)'}
+function badgeClass(c){return{high:'badge-high',medium:'badge-med',low:'badge-low',spam:'badge-spam'}[c]||'badge-low'}
+function badgeLabel(c){return{high:'High',medium:'Medium',low:'Low',spam:'Spam'}[c]||c}
+
+function renderLeads(filter,search){
+  const f=filter||currentFilter;
+  const s=search||'';
+  let filtered=LEADS;
+  if(f!=='all')filtered=filtered.filter(l=>l.cls===f);
+  if(s)filtered=filtered.filter(l=>l.name.toLowerCase().includes(s)||l.company.toLowerCase().includes(s));
+  const tbody=document.getElementById('lead-tbody');
+  if(!tbody)return;
+  tbody.innerHTML=filtered.map(l=>`
+    <div class="lt-row" ondblclick="openLead(${l.id})" onclick="this.classList.add('dbl-click');setTimeout(()=>this.classList.remove('dbl-click'),300)">
+      <div class="lead-identity">
+        <div class="lead-av ${l.avc}">${l.av}</div>
+        <div><div class="lead-name">${l.name}</div><div class="lead-co">${l.company}</div></div>
+      </div>
+      <div class="score-col">
+        <span class="score-num" style="color:${scoreColor(l.score)}">${l.score}</span>
+        <div class="score-mini-bar"><div class="score-mini-fill" style="width:${l.score}%;background:${scoreColor(l.score)}"></div></div>
+      </div>
+      <div><span class="badge ${badgeClass(l.cls)}">${badgeLabel(l.cls)}</span></div>
+      <div class="action-text">${l.rec.length>30?l.rec.slice(0,30)+'…':l.rec}</div>
+      <div class="source-tag">${l.source}</div>
+      <div class="source-tag">${l.lastContact}</div>
+    </div>
+  `).join('');
+}
+
+function filterLeads(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderLeads(f);
+}
+
+function searchLeads(q){renderLeads(currentFilter,q.toLowerCase())}
+
+// ── LEAD DETAIL ──
+function openLead(id){
+  const lead=LEADS.find(l=>l.id===id);
+  if(!lead)return;
+  const sc=scoreColor(lead.score);
+  const circ=Math.round((lead.score/100)*283);
+  const sentLabel=lead.sentScore>0.3?'Positive':lead.sentScore<-0.1?'Negative':'Neutral';
+  const sentColor=lead.sentScore>0.3?'var(--green)':lead.sentScore<-0.1?'var(--red)':'var(--text2)';
+
+  const pipelineHTML=lead.pipeline.map((p,i)=>{
+    const isLast=i===lead.pipeline.length-1;
+    const isDone=p.done&&!(i===lead.pipeline.findIndex(x=>!x.done));
+    const isCurrent=i===lead.pipeline.findIndex(x=>!x.done)||(!lead.pipeline.some(x=>!x.done)&&i===lead.pipeline.length-1);
+    const cls=isCurrent?'current':p.done?'done':'';
+    return `<div class="ps-item">
+      <div class="ps-left">
+        <div class="ps-dot ${cls}"></div>
+        ${!isLast?`<div class="ps-line ${p.done?'done':''}"></div>`:''}
+      </div>
+      <div class="ps-content">
+        <div class="ps-stage ${cls}">${p.stage}${isCurrent?' <span style="font-size:10px;color:var(--accent);background:var(--accent-dim);padding:1px 6px;border-radius:50px;margin-left:6px">Current</span>':''}</div>
+        <div class="ps-date">${p.date}</div>
+        <div class="ps-note">${p.note}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const purchHTML=lead.purchases.length?lead.purchases.map(p=>`
+    <div class="purch-item">
+      <div><div class="purch-product">${p.product}</div><div class="purch-date">${p.date}</div></div>
+      <div class="purch-amount">${p.amount===0?'Free Trial':'$'+p.amount}</div>
+    </div>`).join(''):`<div style="padding:20px;text-align:center;font-size:13px;color:var(--text3)">No purchase history</div>`;
+
+  const notesHTML=lead.notes.map(n=>`
+    <div class="note-item">
+      <div class="note-meta">
+        <span class="note-channel nc-${n.channel.toLowerCase()}">${n.channel}</span>
+        <span class="note-date">${n.date}</span>
+        <span class="note-sent ns-${n.sent}">${n.sent==='pos'?'Positive':n.sent==='neg'?'Negative':'Neutral'}</span>
+      </div>
+      <div class="note-text">${n.text}</div>
+    </div>`).join('');
+
+  const signalsHTML=lead.intent.map(s=>`<span class="signal-tag${s==='None'?' neg':''}">${s}</span>`).join('');
+
+  document.getElementById('ld-content').innerHTML=`
+    <div class="ld-top">
+      <div class="ld-hero">
+        <div class="ld-hero-top">
+          <div class="lead-av ${lead.avc} ld-avatar">${lead.av}</div>
+          <div class="ld-info">
+            <h2>${lead.name}</h2>
+            <p>${lead.company} · ${lead.industry}</p>
+            <div class="ld-tags">
+              <span class="ld-tag">${lead.email}</span>
+              <span class="ld-tag">${lead.phone}</span>
+              <span class="ld-tag">${lead.source}</span>
+            </div>
+          </div>
+        </div>
+        <div class="ld-kv-grid">
+          <div class="ld-kv"><span class="ld-kv-key">Last Contact</span><span class="ld-kv-val">${lead.lastContact}</span></div>
+          <div class="ld-kv"><span class="ld-kv-key">Interactions</span><span class="ld-kv-val">${lead.interactions} total</span></div>
+          <div class="ld-kv"><span class="ld-kv-key">Sentiment</span><span class="ld-kv-val" style="color:${sentColor}">${sentLabel} (${lead.sentScore>0?'+':''}${lead.sentScore.toFixed(2)})</span></div>
+          <div class="ld-kv"><span class="ld-kv-key">Spam Flag</span><span class="ld-kv-val" style="color:${lead.spam?'var(--red)':'var(--green)'}">${lead.spam?'⚠ Flagged':'✓ Clean'}</span></div>
+        </div>
+      </div>
+      <div class="ld-score-card">
+        <div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">AI Lead Score</div>
+          <div class="ld-score-ring">
+            <svg width="100" height="100" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="none" stroke="#141c18" stroke-width="10"/>
+              <circle cx="50" cy="50" r="45" fill="none" stroke="${sc}" stroke-width="10" stroke-dasharray="${circ} 283" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            </svg>
+            <div class="ld-score-num">
+              <span class="ld-score-big" style="color:${sc}">${lead.score}</span>
+              <span class="ld-score-of">/100</span>
+            </div>
+          </div>
+          <div class="ld-score-label" style="color:${sc};margin-top:8px">${badgeLabel(lead.cls)} Potential</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Intent Signals</div>
+          <div class="ld-signals">${signalsHTML}</div>
+        </div>
+        <div class="ld-ai-rec">
+          <div class="ld-ai-rec-label">🤖 AI Recommendation</div>
+          <div class="ld-ai-rec-text">${lead.rec}</div>
+        </div>
+      </div>
+    </div>
+    <div class="ld-bottom-grid">
+      <div class="dash-card">
+        <div class="dc-head"><span class="dc-title">Stage Pipeline</span></div>
+        <div class="pipeline-wrap">${pipelineHTML}</div>
+      </div>
+      <div class="dash-card">
+        <div class="dc-head"><span class="dc-title">Purchase History</span></div>
+        <div class="purch-list">${purchHTML}</div>
+        ${lead.purchases.length?`<div style="padding:10px 20px;font-size:12px;color:var(--text2)">Total spent: <strong style="color:var(--accent)">$${lead.purchases.reduce((a,p)=>a+p.amount,0)}</strong></div>`:''}
+      </div>
+      <div class="dash-card">
+        <div class="dc-head"><span class="dc-title">Interaction Notes</span></div>
+        <div class="note-list">${notesHTML}</div>
+      </div>
+    </div>
+  `;
+  showView('leaddetail',null);
+  document.querySelector('.sb-item.active')?.classList.remove('active');
+}
+
+// init
+window.onload=()=>{
+  document.getElementById('home').style.display='block';
+}
+</script>
+</body>
+</html>
