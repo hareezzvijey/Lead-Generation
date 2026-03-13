@@ -3,7 +3,7 @@ import { useParams, Link } from "wouter";
 import { useGetLead, useGetLeadInteractions, useAddInteraction, AddInteractionRequestInteractionType } from "@workspace/api-client-react";
 import { Layout } from "@/components/Layout";
 import { Card, Badge, ScoreBadge, Button, Input } from "@/components/ui";
-import { ArrowLeft, Building2, Mail, Phone, Globe, Calendar, MessageSquarePlus, Clock, Zap, CheckCircle2, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Building2, Mail, Phone, Globe, Calendar, MessageSquarePlus, Clock, Zap, CheckCircle2, AlertTriangle, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 
 export default function LeadDetail() {
