@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { useGetAdminStats, useGetLeads, GetLeadsStatus } from "@workspace/api-client-react";
 import { Layout } from "@/components/Layout";
 import { Card, Badge, ScoreBadge, Input, cn } from "@/components/ui";
-import { Search, Filter, ArrowRight, Building2, TrendingUp, AlertTriangle } from "lucide-react";
+import { Search, Filter, ArrowRight, Building2, TrendingUp, AlertTriangle, BarChart3 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie, LineChart, Line } from 'recharts';
 
 export default function Dashboard() {
